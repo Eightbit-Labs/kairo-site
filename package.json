@@ -1,0 +1,19 @@
+{
+  "name": "hermes-trader",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node start.js",
+    "server": "node server.js",
+    "agent": "node agent.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "sqlite3": "^5.1.7",
+    "technicalindicators": "^3.1.0",
+    "ws": "^8.18.0",
+    "yahoo-finance2": "^2.11.3"
+  }
+}

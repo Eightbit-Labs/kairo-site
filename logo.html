@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KAIRO — Brand Identity</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@200;300;700;800&family=Barlow:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ink:     #080B12;
+      --surface: #0F1220;
+      --border:  #1A1F33;
+      --silver:  #8A94A8;
+      --ghost:   #EDF0F5;
+      --signal:  #00E5A0;
+    }
+
+    body {
+      background: var(--ink);
+      color: var(--ghost);
+      font-family: 'Barlow', sans-serif;
+      font-weight: 300;
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ─────────────────────────────────── */
+    .header {
+      padding: 28px 52px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .label {
+      font-size: 10px;
+      letter-spacing: 0.32em;
+      color: var(--silver);
+      text-transform: uppercase;
+      font-family: 'Barlow', sans-serif;
+      font-weight: 300;
+    }
+
+    /* ── WORDMARK ────────────────────────────────── */
+    .wm {
+      display: inline-flex;
+      align-items: baseline;
+    }
+
+    .wm-seg {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      color: var(--ghost);
+      text-transform: uppercase;
+      line-height: 1;
+    }
+
+    .wm-i {
+      position: relative;
+      display: inline-block;
+    }
+
+    /* The signature: a price-tick that breaks the cap height and baseline */
+    .wm-i::before {
+      content: '';
+      position: absolute;
+      left: 50%;
+      width: 2px;
+      top: -0.25em;
+      bottom: -0.22em;
+      background: var(--signal);
+      box-shadow: 0 0 10px rgba(0, 229, 160, 0.45);
+      transform: translateX(-50%) scaleY(0);
+      transform-origin: center;
+      animation: drawTick 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.75s forwards;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes drawTick {
+      from { transform: translateX(-50%) scaleY(0); }
+      to   { transform: translateX(-50%) scaleY(1); }
+    }
+
+    /* ── HERO ────────────────────────────────────── */
+    .hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 128px 52px 108px;
+      border-bottom: 1px solid var(--border);
+      animation: fadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.05s both;
+    }
+
+    .hero .wm-seg { font-size: 132px; }
+
+    .hero-tagline {
+      margin-top: 36px;
+      font-size: 12px;
+      letter-spacing: 0.3em;
+      color: var(--silver);
+      text-transform: uppercase;
+    }
+
+    /* ── CONTENT SECTIONS ────────────────────────── */
+    .content {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .section {
+      padding: 72px 52px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-tag {
+      font-size: 9px;
+      letter-spacing: 0.42em;
+      color: var(--signal);
+      text-transform: uppercase;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700;
+      margin-bottom: 44px;
+    }
+
+    /* ── PALETTE ─────────────────────────────────── */
+    .palette {
+      display: flex;
+      gap: 3px;
+    }
+
+    .swatch-wrap {
+      flex: 1;
+    }
+
+    .swatch {
+      height: 68px;
+      width: 100%;
+    }
+
+    .swatch-info {
+      margin-top: 12px;
+    }
+
+    .swatch-name {
+      display: block;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      color: var(--ghost);
+      margin-bottom: 3px;
+    }
+
+    .swatch-hex {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 300;
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      color: var(--silver);
+    }
+
+    /* ── ETYMOLOGY ───────────────────────────────── */
+    .etymology {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 72px;
+      align-items: start;
+    }
+
+    .etymology-greek {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 200;
+      font-size: 68px;
+      color: var(--signal);
+      line-height: 1;
+      letter-spacing: 0.04em;
+      margin-bottom: 18px;
+    }
+
+    .etymology-def {
+      font-family: 'Barlow', sans-serif;
+      font-weight: 300;
+      font-size: 13.5px;
+      line-height: 1.8;
+      color: var(--silver);
+      font-style: italic;
+    }
+
+    .etymology-copy {
+      font-family: 'Barlow', sans-serif;
+      font-weight: 300;
+      font-size: 14px;
+      line-height: 1.85;
+      color: var(--ghost);
+      padding-top: 28px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ── LOGO VARIANTS ───────────────────────────── */
+    .variants {
+      display: flex;
+      gap: 52px;
+      align-items: flex-start;
+      flex-wrap: wrap;
+    }
+
+    .variant {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .variant-label {
+      font-size: 9px;
+      letter-spacing: 0.3em;
+      color: var(--silver);
+      text-transform: uppercase;
+      font-family: 'Barlow', sans-serif;
+    }
+
+    .variant-box {
+      padding: 40px 48px;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .variant-box.dark  { background: var(--surface); }
+    .variant-box.light { background: var(--ghost); }
+
+    .variant-box .wm-seg { font-size: 52px; }
+    .variant-box .wm-i::before { width: 1.5px; animation: none; transform: translateX(-50%) scaleY(1); }
+
+    /* static wordmarks: no draw animation */
+    .static-wm .wm-i::before { animation: none; transform: translateX(-50%) scaleY(1); }
+
+    .variant-sub {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 300;
+      font-size: 10.5px;
+      letter-spacing: 0.38em;
+      color: var(--silver);
+      text-transform: uppercase;
+    }
+
+    .variant-box.light .wm-seg { color: var(--ink); }
+    .variant-box.light .variant-sub { color: #6A7488; }
+
+    /* ── TYPE SCALE ──────────────────────────────── */
+    .type-row {
+      display: flex;
+      align-items: baseline;
+      gap: 36px;
+      padding: 22px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .type-row:first-of-type { border-top: 1px solid var(--border); }
+
+    .type-meta {
+      width: 168px;
+      flex-shrink: 0;
+      font-size: 9px;
+      letter-spacing: 0.2em;
+      color: var(--silver);
+      text-transform: uppercase;
+    }
+
+    /* ── MARK ────────────────────────────────────── */
+    .mark-grid {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 48px;
+    }
+
+    .mark-cell {
+      width: 48px;
+      height: 48px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mark-cell.active {
+      background: var(--signal);
+    }
+
+    /* ── FOOTER ──────────────────────────────────── */
+    .footer {
+      padding: 28px 52px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .footer .wm-seg { font-size: 20px; }
+    .footer .wm-i::before { width: 1px; animation: none; transform: translateX(-50%) scaleY(1); }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <span class="label">Brand Identity System</span>
+    <span class="label">Eightbit Labs — 2026</span>
+  </header>
+
+  <!-- PRIMARY LOGO HERO -->
+  <section class="hero">
+    <div class="wm">
+      <span class="wm-seg">KA</span>
+      <span class="wm-seg wm-i">I</span>
+      <span class="wm-seg">RO</span>
+    </div>
+    <p class="hero-tagline">The right moment. Automated.</p>
+  </section>
+
+  <div class="content">
+
+    <!-- PALETTE -->
+    <div class="section">
+      <p class="section-tag">Color System</p>
+      <div class="palette">
+        <div class="swatch-wrap">
+          <div class="swatch" style="background:#080B12;"></div>
+          <div class="swatch-info">
+            <span class="swatch-name">INK</span>
+            <span class="swatch-hex">#080B12</span>
+          </div>
+        </div>
+        <div class="swatch-wrap">
+          <div class="swatch" style="background:#0F1220;"></div>
+          <div class="swatch-info">
+            <span class="swatch-name">SURFACE</span>
+            <span class="swatch-hex">#0F1220</span>
+          </div>
+        </div>
+        <div class="swatch-wrap">
+          <div class="swatch" style="background:#1A1F33;"></div>
+          <div class="swatch-info">
+            <span class="swatch-name">BORDER</span>
+            <span class="swatch-hex">#1A1F33</span>
+          </div>
+        </div>
+        <div class="swatch-wrap">
+          <div class="swatch" style="background:#8A94A8;"></div>
+          <div class="swatch-info">
+            <span class="swatch-name">SILVER</span>
+            <span class="swatch-hex">#8A94A8</span>
+          </div>
+        </div>
+        <div class="swatch-wrap">
+          <div class="swatch" style="background:#EDF0F5;"></div>
+          <div class="swatch-info">
+            <span class="swatch-name">GHOST</span>
+            <span class="swatch-hex">#EDF0F5</span>
+          </div>
+        </div>
+        <div class="swatch-wrap">
+          <div class="swatch" style="background:#00E5A0;"></div>
+          <div class="swatch-info">
+            <span class="swatch-name">SIGNAL</span>
+            <span class="swatch-hex">#00E5A0</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ETYMOLOGY / NAME -->
+    <div class="section">
+      <p class="section-tag">Name</p>
+      <div class="etymology">
+        <div>
+          <div class="etymology-greek">ΚΑΙΡΟΣ</div>
+          <p class="etymology-def">"Kairos" — Ancient Greek. The critical, fleeting, opportune moment. Distinct from <em>chronos</em> (sequential time), kairos is qualitative: the exact instant when conditions align for decisive action.</p>
+        </div>
+        <div>
+          <p class="etymology-copy">Trading is not about watching the clock. It is about recognizing the one moment when risk, momentum, and signal converge — then acting before that window closes.<br><br>KAIRO is named for that moment. And built to find it faster than any human can.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- LOGO VARIANTS -->
+    <div class="section">
+      <p class="section-tag">Logo Variants</p>
+      <div class="variants">
+
+        <div class="variant">
+          <span class="variant-label">Primary — Dark</span>
+          <div class="variant-box dark">
+            <div class="wm static-wm">
+              <span class="wm-seg">KA</span>
+              <span class="wm-seg wm-i">I</span>
+              <span class="wm-seg">RO</span>
+            </div>
+            <span class="variant-sub">Autonomous Trader</span>
+          </div>
+        </div>
+
+        <div class="variant">
+          <span class="variant-label">Primary — Light</span>
+          <div class="variant-box light">
+            <div class="wm static-wm">
+              <span class="wm-seg">KA</span>
+              <span class="wm-seg wm-i">I</span>
+              <span class="wm-seg">RO</span>
+            </div>
+            <span class="variant-sub">Autonomous Trader</span>
+          </div>
+        </div>
+
+        <div class="variant">
+          <span class="variant-label">Wordmark Only</span>
+          <div class="variant-box dark" style="justify-content:center; padding: 40px 48px;">
+            <div class="wm static-wm">
+              <span class="wm-seg">KA</span>
+              <span class="wm-seg wm-i">I</span>
+              <span class="wm-seg">RO</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- SIGNATURE ELEMENT NOTE -->
+    <div class="section" style="border-bottom: 1px solid var(--border);">
+      <p class="section-tag">Signature Element</p>
+      <p style="font-size:14px; line-height:1.85; color:var(--silver); max-width:560px; margin-bottom: 32px;">The <span style="color:var(--ghost);">I</span> in KAIRO carries a vertical accent line that extends beyond the cap height and baseline — like a price candle breaking out of its range. In monochrome it reads as the letter. In color, it reveals the trading metaphor. It is the only decoration in the system.</p>
+      <div style="display:flex; gap: 40px; align-items:center;">
+        <div style="display:flex; flex-direction:column; align-items:center; gap:16px;">
+          <div class="wm static-wm" style="filter:grayscale(1); opacity:0.35;">
+            <span class="wm-seg" style="font-size:72px;">KA</span>
+            <span class="wm-seg wm-i" style="font-size:72px;">I</span>
+            <span class="wm-seg" style="font-size:72px;">RO</span>
+          </div>
+          <span class="label" style="font-size:9px;">Monochrome</span>
+        </div>
+        <div style="width:1px; height:80px; background:var(--border);"></div>
+        <div style="display:flex; flex-direction:column; align-items:center; gap:16px;">
+          <div class="wm static-wm">
+            <span class="wm-seg" style="font-size:72px;">KA</span>
+            <span class="wm-seg wm-i" style="font-size:72px;">I</span>
+            <span class="wm-seg" style="font-size:72px;">RO</span>
+          </div>
+          <span class="label" style="font-size:9px;">Full Color</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- TYPOGRAPHY -->
+    <div class="section">
+      <p class="section-tag">Typography</p>
+
+      <div class="type-row">
+        <span class="type-meta">Display · BC 800</span>
+        <span style="font-family:'Barlow Condensed',sans-serif; font-weight:800; font-size:52px; letter-spacing:-0.01em; color:var(--ghost);">SIGNAL CONFIRMED</span>
+      </div>
+      <div class="type-row">
+        <span class="type-meta">Heading · BC 700</span>
+        <span style="font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:28px; letter-spacing:0.04em; color:var(--ghost);">LONG TSLA — ENTRY AT $287.40</span>
+      </div>
+      <div class="type-row">
+        <span class="type-meta">Label · B 300</span>
+        <span style="font-family:'Barlow',sans-serif; font-weight:300; font-size:12px; letter-spacing:0.28em; text-transform:uppercase; color:var(--silver);">Position opened at 14:32:07 EST</span>
+      </div>
+      <div class="type-row">
+        <span class="type-meta">Body · B 300</span>
+        <span style="font-family:'Barlow',sans-serif; font-weight:300; font-size:14px; line-height:1.8; color:var(--silver);">Momentum confirmed across 3 timeframes. RSI crossover detected. Execution latency 48ms.</span>
+      </div>
+    </div>
+
+  </div>
+
+  <footer class="footer">
+    <div class="wm">
+      <span class="wm-seg">KA</span>
+      <span class="wm-seg wm-i">I</span>
+      <span class="wm-seg">RO</span>
+    </div>
+    <span class="label">Eightbit Labs — 2026</span>
+  </footer>
+
+</body>
+</html>
