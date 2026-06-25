@@ -481,7 +481,8 @@ input {
 }
 
 .feed-row.visible {
-  animation: feedIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: feedIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards,
+             rowFlash 1.1s ease-out forwards;
 }
 
 .feed-time {
@@ -719,6 +720,129 @@ input {
   .feed-time { display: none; }
 }
 
+/* ── HERO SCANLINE ──────────────────────────────────────── */
+@keyframes heroScan {
+  0%   { top: -1px; opacity: 0; }
+  5%   { opacity: 1; }
+  88%  { opacity: 0.7; }
+  100% { top: 100%; opacity: 0; }
+}
+
+.hero-scan-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.hero-scan-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -1px;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(0, 229, 160, 0.28) 22%,
+    rgba(0, 229, 160, 0.55) 50%,
+    rgba(0, 229, 160, 0.28) 78%,
+    transparent 100%
+  );
+  box-shadow: 0 0 14px 3px rgba(0, 229, 160, 0.14);
+  animation: heroScan 10s linear 2.2s infinite;
+}
+
+/* ── HERO CROSSHAIR ─────────────────────────────────────── */
+.hero-crosshair {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  transition: opacity 0.12s ease;
+}
+
+.hero-cross-h {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: rgba(0, 229, 160, 0.13);
+  transform: translateY(-0.5px);
+}
+
+.hero-cross-v {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: rgba(0, 229, 160, 0.13);
+  transform: translateX(-0.5px);
+}
+
+.hero-cross-dot {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border: 1px solid rgba(0, 229, 160, 0.6);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 8px rgba(0, 229, 160, 0.25);
+}
+
+/* ── GREEK CHAR STAGGER ─────────────────────────────────── */
+.greek-char {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(0.2em);
+  transition: opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.greek-active .greek-char {
+  opacity: 1;
+  transform: none;
+}
+
+/* ── HOW-IT-WORKS CURSOR ────────────────────────────────── */
+.how-cursor {
+  display: inline-block;
+  color: var(--signal);
+  animation: blink 0.75s step-end infinite;
+  margin-left: 1px;
+}
+
+/* ── SIGNAL FEED ROW FLASH ──────────────────────────────── */
+@keyframes rowFlash {
+  0%   { background-color: rgba(0, 229, 160, 0.07); }
+  100% { background-color: transparent; }
+}
+
+/* ── NAV LINK UNDERLINE SWEEP ───────────────────────────── */
+.nav-link {
+  position: relative;
+}
+
+.nav-link::after {
+  content: '';
+  position: absolute;
+  bottom: -3px;
+  left: 0;
+  width: 0;
+  height: 1px;
+  background: var(--signal);
+  transition: width 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.nav-link:hover::after {
+  width: 100%;
+}
+
+.nav-link--cta::after {
+  display: none;
+}
+
 /* ── REDUCED MOTION ────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   .reveal {
@@ -741,6 +865,24 @@ input {
   }
 
   .feed-live-dot {
+    animation: none;
+  }
+
+  .hero-scan-line {
+    display: none;
+  }
+
+  .hero-crosshair {
+    display: none;
+  }
+
+  .greek-char {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .how-cursor {
     animation: none;
   }
 }

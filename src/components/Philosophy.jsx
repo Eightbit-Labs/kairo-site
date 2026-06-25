@@ -1,5 +1,7 @@
 import { useInView } from '../hooks/useInView'
 
+const GREEK = [...'ΚΑΙΡΟΣ']
+
 export default function Philosophy() {
   const [ref, inView] = useInView()
 
@@ -9,11 +11,22 @@ export default function Philosophy() {
         <p className="section-tag">Name &amp; Purpose</p>
         <div
           ref={ref}
-          className={`phil-grid reveal${inView ? ' in-view' : ''}`}
+          className={`phil-grid${inView ? ' greek-active' : ''}`}
         >
           <div>
-            <div className="phil-greek">ΚΑΙΡΟΣ</div>
-            <p className="phil-def">
+            {/* Each character reveals in sequence — the word itself is a kairos moment */}
+            <div className="phil-greek">
+              {GREEK.map((char, i) => (
+                <span
+                  key={i}
+                  className="greek-char"
+                  style={{ transitionDelay: `${0.07 * i}s` }}
+                >
+                  {char}
+                </span>
+              ))}
+            </div>
+            <p className={`phil-def reveal${inView ? ' in-view' : ''}`} style={{ transitionDelay: '0.5s' }}>
               "Kairos" — Ancient Greek. The critical, fleeting, opportune moment.
               Distinct from <em>chronos</em> (sequential time), kairos is
               qualitative: the exact instant when conditions align for decisive
@@ -21,7 +34,7 @@ export default function Philosophy() {
             </p>
           </div>
 
-          <div>
+          <div className={`reveal${inView ? ' in-view' : ''}`} style={{ transitionDelay: '0.3s' }}>
             <div className="phil-divider" />
             <p className="phil-copy">
               Trading is not about watching the clock. It is about recognizing

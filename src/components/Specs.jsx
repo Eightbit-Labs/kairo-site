@@ -18,12 +18,13 @@ export default function Specs() {
     <section className="specs section">
       <div className="content-wrap">
         <p className="section-tag">Specification</p>
-        <div
-          ref={ref}
-          className={`specs-table reveal${inView ? ' in-view' : ''}`}
-        >
-          {SPECS.map(({ param, value }) => (
-            <div key={param} className="specs-row">
+        <div ref={ref} className="specs-table">
+          {SPECS.map(({ param, value }, i) => (
+            <div
+              key={param}
+              className={`specs-row reveal${inView ? ' in-view' : ''}`}
+              style={{ transitionDelay: inView ? `${i * 0.065}s` : '0s' }}
+            >
               <span className="specs-param">{param}</span>
               <span className="specs-value">{value}</span>
             </div>
