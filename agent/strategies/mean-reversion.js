@@ -60,8 +60,8 @@ function analyze(candles) {
     else { score -= devScore; signals.push(`${(deviation * 100).toFixed(1)}% above SMA20 — stretched`); }
   }
 
-  if (score >= 0.45) action = 'BUY';
-  else if (score <= -0.45) action = 'SELL';
+  if (score >= 0.35) action = 'BUY';
+  else if (score <= -0.35) action = 'SELL';
 
   return {
     strategy: 'mean-reversion',

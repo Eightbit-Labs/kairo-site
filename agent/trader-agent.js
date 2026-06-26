@@ -92,7 +92,7 @@ Max position: ${(riskParams.maxPositionPct * 100).toFixed(0)}% of portfolio ($${
 Stop loss: ${(riskParams.stopLossPct * 100).toFixed(0)}%
 Max open positions: ${riskParams.maxOpenPositions}
 Max daily drawdown: ${(riskParams.maxDailyDrawdownPct * 100).toFixed(0)}%
-Your confidence score must reflect your genuine uncertainty. Do NOT inflate it to clear any assumed bar — report exactly how confident you are in the setup based on the evidence above.
+Your confidence score should reflect the strength of the evidence. Strong multi-indicator alignment with clear direction warrants 0.65–0.85. Moderate signal with some confirming indicators: 0.45–0.65. Conflicting or weak signals: below 0.45. Do not systematically underreport — honest calibration is the goal.
 
 === RECENT NEWS: ${symbol} ===
 ${news && news.length > 0
@@ -322,6 +322,26 @@ class TraderAgent {
     const currentPrice = quote.regularMarketPrice || candles[candles.length - 1].close;
     this.currentPrices[symbol] = currentPrice;
 
+    // Inject today's intraday candle so strategies see today's price movement.
+    // getHistorical() returns closed daily candles — during market hours the most
+    // recent candle is yesterday. Appending a live candle from the quote keeps
+    // RSI/MACD/BB current rather than stale until tomorrow's close.
+    {
+      const todayDate = new Date().toISOString().slice(0, 10);
+      const lastCandleDate = (candles[candles.length - 1]?.date ?? '').toString().slice(0, 10);
+      if (lastCandleDate < todayDate && quote.regularMarketPrice) {
+        const prev = candles[candles.length - 1];
+        candles = [...candles, {
+          date:   new Date(),
+          open:   quote.regularMarketOpen    ?? prev.close,
+          high:   quote.regularMarketDayHigh ?? quote.regularMarketPrice,
+          low:    quote.regularMarketDayLow  ?? quote.regularMarketPrice,
+          close:  quote.regularMarketPrice,
+          volume: quote.regularMarketVolume  ?? prev.volume
+        }];
+      }
+    }
+
     // Regime detection + signal quality layer
     const regimeInfo = await detectRegime(candles);
     this.lastRegimeBySymbol[symbol] = regimeInfo;
@@ -357,11 +377,13 @@ class TraderAgent {
       this.broadcaster.broadcast({ type: 'signal', data: { symbol, aggregate, strategies: strategyResults, regime: regimeInfo, multiTf, optionsFlow, price: currentPrice, timestamp: new Date().toISOString() } });
     }
 
-    // Skip AI when strategies collectively say HOLD — saves quota for actionable signals
+    // Skip AI only when the aggregate signal is genuinely noise-level — saves quota
+    // while still letting the AI weigh in on borderline (0.12–0.18) setups.
     const hasOpenPosition = (await this.paperClient.getPortfolioValue(this.currentPrices))
       .positions.some(p => p.symbol === symbol);
-    if (aggregate.action === 'HOLD' && !hasOpenPosition) {
-      console.log(`[HermesTrader] ${symbol}: strategies HOLD, no position — skipping AI`);
+    const SIGNAL_THRESHOLD = 0.12;
+    if (Math.abs(aggregate.score) < SIGNAL_THRESHOLD && !hasOpenPosition) {
+      console.log(`[HermesTrader] ${symbol}: signal too weak (${aggregate.score}) — skipping AI`);
       return;
     }
 

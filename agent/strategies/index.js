@@ -89,8 +89,8 @@ function aggregateSignals(strategyResults, { regime, regimeWeights, multiTf, opt
   const finalScore = Math.max(-1, Math.min(1, baseScore + mtfAdj + optAdj));
 
   let action = 'HOLD';
-  if (finalScore >= 0.25 && votes.BUY > votes.SELL) action = 'BUY';
-  else if (finalScore <= -0.25 && votes.SELL > votes.BUY) action = 'SELL';
+  if (finalScore >= 0.18 && votes.BUY > votes.SELL) action = 'BUY';
+  else if (finalScore <= -0.18 && votes.SELL > votes.BUY) action = 'SELL';
 
   const consensus = Math.max(votes.BUY, votes.SELL, votes.HOLD) / strategyResults.length;
 

@@ -1,2 +1,5 @@
 node_modules/
 ideas.md
+.env
+data/
+dashboard/dist/
