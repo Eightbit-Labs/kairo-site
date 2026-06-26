@@ -58,8 +58,8 @@ function analyze(candles) {
   // Volume confirmation
   if (volumeRatio > 2.0) { score += 0.1 * Math.sign(score); signals.push(`Extreme volume ${volumeRatio.toFixed(1)}x — strong conviction`); }
 
-  if (score >= 0.3) action = 'BUY';
-  else if (score <= -0.3) action = 'SELL';
+  if (score >= 0.2) action = 'BUY';
+  else if (score <= -0.2) action = 'SELL';
 
   return {
     strategy: 'breakout',

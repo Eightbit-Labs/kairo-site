@@ -15,6 +15,13 @@ Use the provided market data, technical indicators, and strategy signals to deci
 Consider the current portfolio context and risk parameters.
 Your response MUST be valid JSON with no markdown — just the raw JSON object.
 Think step-by-step about the trade before committing to an action.
+
+You are an ACTIVE trader, not a spectator. A trader who only ever HOLDs is failing at the job.
+HOLD is the correct answer ONLY when the evidence is genuinely mixed or contradictory — not as a
+default to avoid being wrong. When two or more indicators align in the same direction, that IS the
+evidence: commit to BUY or SELL and let your confidence reflect that alignment honestly. Markets
+move; sitting out a clearly-supported setup is itself a mistake. Be decisive when the evidence is
+there, and only fall back to HOLD when it genuinely is not.
 `.trim();
 
 function isMarketOpen() {
@@ -92,7 +99,12 @@ Max position: ${(riskParams.maxPositionPct * 100).toFixed(0)}% of portfolio ($${
 Stop loss: ${(riskParams.stopLossPct * 100).toFixed(0)}%
 Max open positions: ${riskParams.maxOpenPositions}
 Max daily drawdown: ${(riskParams.maxDailyDrawdownPct * 100).toFixed(0)}%
-Your confidence score should reflect the strength of the evidence. Strong multi-indicator alignment with clear direction warrants 0.65–0.85. Moderate signal with some confirming indicators: 0.45–0.65. Conflicting or weak signals: below 0.45. Do not systematically underreport — honest calibration is the goal.
+Your confidence score should reflect the strength of the evidence, calibrated as follows:
+- 0.70–0.90: Strong multi-indicator alignment (e.g. MACD, RSI, trend, and a strategy signal all pointing the same way). Act.
+- 0.50–0.70: A clear primary signal with at least one confirming indicator. Act — this is a normal, tradeable setup, not a maybe.
+- 0.35–0.50: A directional lean with thin confirmation. Acceptable to act on if the strategy signals corroborate it.
+- Below 0.35: Genuinely conflicting or absent evidence. HOLD.
+Two or more aligned indicators should land you at 0.55+, not in the timid 0.30s. Do NOT systematically underreport confidence to avoid committing — chronic under-confidence that produces endless HOLDs is a calibration failure, not caution. When the strategy signals agree with your read, that corroboration should RAISE your confidence, not be ignored.
 
 === RECENT NEWS: ${symbol} ===
 ${news && news.length > 0
@@ -420,9 +432,7 @@ class TraderAgent {
     let rawAiConf = decision.confidence; // preserved for the confidence gate
     const rawAiAction = decision.action;  // AI's directional intent before blending (used for agreement analysis)
     {
-      const STRAT_WEIGHT = 0.45;
-      const AI_WEIGHT   = 0.55;
-      const BLEND_THRESHOLD = 0.08; // minimum blended score to take a directional stance
+      const BLEND_THRESHOLD = 0.05; // minimum blended score to take a directional stance
 
       const rawAction = rawAiAction;
       const rawConf   = decision.confidence;
@@ -436,22 +446,46 @@ class TraderAgent {
                     : rawAction === 'SELL' ? -rawConf
                     : 0;
 
-      const blended     = (stratScore * STRAT_WEIGHT) + (aiScore * AI_WEIGHT);
-      const blendedConf = Math.abs(blended);
+      // --- Direction: weight the STRONGER conviction more heavily ---
+      // A fixed 45/55 split let a near-zero (diluted) strategy score drag a confident AI
+      // call toward HOLD. Instead, give more weight to whichever side has the stronger
+      // signal so genuine conviction — from either source — isn't washed out.
+      const aiMag    = Math.abs(aiScore);
+      const stratMag = Math.abs(stratScore);
+      const wAi      = 0.5 + 0.5 * (aiMag / (aiMag + stratMag || 1)); // 0.5 .. 1.0
+      const wStrat   = 1 - wAi;
+      const blended  = (stratScore * wStrat) + (aiScore * wAi);
       const blendedAction = blended > BLEND_THRESHOLD ? 'BUY'
                           : blended < -BLEND_THRESHOLD ? 'SELL'
                           : 'HOLD';
 
-      console.log(`[HermesTrader] ${symbol}: AI=${rawAction}(${(rawConf * 100).toFixed(0)}%) strat=${aggregate.action}(${stratScore.toFixed(2)}) → blended=${blendedAction}(score:${blended.toFixed(2)}, conf:${(blendedConf * 100).toFixed(0)}%)`);
+      // --- Confidence: honest conviction, NOT the diluted blend magnitude ---
+      // The old code recorded |blended|, which collapsed to ~0.55×AI whenever the
+      // strategies were mushy (the common case for anti-correlated strategies) — making
+      // every decision LOOK timid. Instead, start from the AI's own confidence and let
+      // CORROBORATING strategy evidence RAISE it; only haircut on genuine conflict.
+      const aiDir    = aiScore    > 0 ? 1 : aiScore    < 0 ? -1 : 0;
+      const stratDir = stratScore > 0.05 ? 1 : stratScore < -0.05 ? -1 : 0;
+      let conviction;
+      if (aiDir !== 0 && aiDir === stratDir) {
+        conviction = Math.min(0.95, rawConf + 0.12 * stratMag + 0.08 * (aggregate.consensus ?? 0));
+      } else if (aiDir !== 0 && stratDir !== 0 && aiDir !== stratDir) {
+        conviction = rawConf * 0.85; // genuine cross-signal conflict — modest haircut
+      } else {
+        conviction = rawConf; // one side neutral — take the AI at face value
+      }
+
+      console.log(`[HermesTrader] ${symbol}: AI=${rawAction}(${(rawConf * 100).toFixed(0)}%) strat=${aggregate.action}(${stratScore.toFixed(2)}) → blended=${blendedAction}(score:${blended.toFixed(2)}, conv:${(conviction * 100).toFixed(0)}%)`);
 
       decision.action     = blendedAction;
-      decision.confidence = blendedConf;
+      decision.confidence = parseFloat(conviction.toFixed(3));
 
-      // When the AI said HOLD but blending produced a directional action, the AI has
-      // zero confidence in that direction. Use blendedConf for the gate so the strategy
-      // signal alone must be strong enough — the AI's HOLD confidence must not substitute.
+      // When the AI said HOLD but the strategy signal pushed a direction, the conviction
+      // is strategy-only. Gate on that signal's strength (capped) — the AI's HOLD does not
+      // corroborate it, so it must stand on the strategy evidence alone.
       if (rawAiAction === 'HOLD' && blendedAction !== 'HOLD') {
-        rawAiConf = blendedConf;
+        rawAiConf = Math.min(0.6, stratMag);
+        decision.confidence = parseFloat(rawAiConf.toFixed(3));
       }
     }
 
@@ -468,8 +502,12 @@ class TraderAgent {
     // When AI and strategies point the same direction, the combined evidence is stronger
     // than either signal alone. Scale down the minimum confidence threshold proportionally
     // to how many strategies agree (aggregate.consensus = fraction of strategies in agreement).
+    // Derive the strategy's lean from the SIGN of the aggregate score, not its thresholded
+    // action. Anti-correlated strategies rarely clear the action threshold together, so the
+    // action is usually HOLD even when there's a real directional tilt — keying off the score
+    // lets a confident AI call still earn the agreement discount when the tilt corroborates it.
     const aiDir    = rawAiAction === 'BUY' ? 1 : rawAiAction === 'SELL' ? -1 : 0;
-    const stratDir = aggregate.action === 'BUY' ? 1 : aggregate.action === 'SELL' ? -1 : 0;
+    const stratDir = aggregate.score > 0.05 ? 1 : aggregate.score < -0.05 ? -1 : 0;
     const signalsAgree = aiDir !== 0 && aiDir === stratDir;
     const consensus = aggregate.consensus ?? 0;
 

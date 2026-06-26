@@ -89,10 +89,17 @@ function aggregateSignals(strategyResults, { regime, regimeWeights, multiTf, opt
   const finalScore = Math.max(-1, Math.min(1, baseScore + mtfAdj + optAdj));
 
   let action = 'HOLD';
-  if (finalScore >= 0.18 && votes.BUY > votes.SELL) action = 'BUY';
-  else if (finalScore <= -0.18 && votes.SELL > votes.BUY) action = 'SELL';
+  if (finalScore >= 0.12 && votes.BUY >= votes.SELL) action = 'BUY';
+  else if (finalScore <= -0.12 && votes.SELL >= votes.BUY) action = 'SELL';
 
-  const consensus = Math.max(votes.BUY, votes.SELL, votes.HOLD) / strategyResults.length;
+  // Directional consensus: of the strategies that took a side, what fraction agree
+  // with the net direction. This rewards genuine alignment (e.g. 2 BUY + 1 HOLD =
+  // strong) instead of letting abstaining strategies inflate a HOLD "consensus."
+  const dir = finalScore > 0 ? 'BUY' : finalScore < 0 ? 'SELL' : 'HOLD';
+  const directional = votes.BUY + votes.SELL;
+  const consensus = directional > 0
+    ? (dir === 'BUY' ? votes.BUY : dir === 'SELL' ? votes.SELL : 0) / directional
+    : 0;
 
   return {
     action,

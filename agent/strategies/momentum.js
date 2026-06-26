@@ -69,8 +69,8 @@ function analyze(candles) {
   if (priceChange > 0.01) { score += 0.1; signals.push(`Strong positive price change +${(priceChange * 100).toFixed(2)}%`); }
   else if (priceChange < -0.01) { score -= 0.1; signals.push(`Negative price change ${(priceChange * 100).toFixed(2)}%`); }
 
-  if (score >= 0.3) action = 'BUY';
-  else if (score <= -0.3) action = 'SELL';
+  if (score >= 0.2) action = 'BUY';
+  else if (score <= -0.2) action = 'SELL';
 
   return {
     strategy: 'momentum',
