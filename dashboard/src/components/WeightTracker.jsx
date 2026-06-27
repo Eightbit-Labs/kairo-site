@@ -207,6 +207,10 @@ export default function WeightTracker() {
   useEffect(() => { load() }, [])
 
   const activeCells  = weights.filter(w => w.isActive).length
+  const warmingCells = weights.filter(w => !w.isActive)
+  const bestProgress = warmingCells.length > 0
+    ? Math.max(...warmingCells.map(w => w.tradeCount))
+    : null
   const totalTrades  = weights.reduce((s, w) => s + w.tradeCount, 0)
   const totalPnl     = weights.reduce((s, w) => s + w.totalPnl, 0)
   const ratedRows    = weights.filter(w => w.winRate != null)
@@ -253,7 +257,11 @@ export default function WeightTracker() {
         <SummaryCard
           label="ACTIVE CELLS"
           value={`${activeCells}/12`}
-          sub="≥10 trades needed to activate"
+          sub={
+            bestProgress != null
+              ? `closest cell: ${bestProgress}/10 trades to activate`
+              : 'all cells active'
+          }
           color={activeCells > 0 ? 'var(--accent)' : 'var(--text-muted)'}
         />
         <SummaryCard
