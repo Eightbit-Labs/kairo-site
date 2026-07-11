@@ -11,10 +11,6 @@ function parseTime(s) {
   return new Date(iso).getTime()
 }
 
-function formatTimestamp(ms) {
-  return new Date(ms).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' })
-}
-
 // ─── Normalization helpers ─────────────────────────────────────────────────
 
 function normalizeSignal(s) {
@@ -179,7 +175,7 @@ function TradeRow({ item, isNew, isExpanded, onToggle }) {
           )}
 
           <span style={{ fontSize: 10, color: 'var(--text-muted)', fontFamily: 'ui-monospace, monospace' }}>
-            {formatTimestamp(parseTime(item._time))}
+            {new Date(parseTime(item._time)).toLocaleTimeString()}
           </span>
         </div>
       </div>
@@ -238,7 +234,7 @@ function SignalRow({ item, isNew }) {
 
         <span style={{ fontSize: 9, color: 'var(--text-muted)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', opacity: 0.6 }}>SIG</span>
         <span style={{ fontSize: 10, color: 'var(--text-muted)', fontFamily: 'ui-monospace, monospace' }}>
-          {formatTimestamp(parseTime(item._time || item.timestamp || item.created_at))}
+          {new Date(parseTime(item._time || item.timestamp || item.created_at)).toLocaleTimeString()}
         </span>
       </div>
 
