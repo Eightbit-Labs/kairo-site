@@ -70,20 +70,21 @@ export default function Overview({ agentStatus, livePortfolio, liveTrade, onOpen
   const pnlPct = latest ? (totalPnl / startingCash) * 100 : 0
   const winRate = stats?.total_trades > 0 ? (stats.winning_trades / stats.total_trades * 100) : 0
 
-  const yesterday = (() => {
-    if (!portfolio.length) return null
+  // Day-over-day change: current value vs the previous day's close (the last
+  // snapshot taken before today began). This matches the chart, whose right
+  // edge sits at today's value relative to where it ended yesterday.
+  const dayChange = (() => {
+    if (!portfolio.length || !latest) return null
     const now = new Date()
     const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate())
-    const yesterdayMidnight = new Date(todayMidnight.getTime() - 86400000)
-    const snaps = portfolio.filter(p => {
+    const priorSnaps = portfolio.filter(p => {
       const t = new Date(p.created_at.replace(' ', 'T') + 'Z').getTime()
-      return t >= yesterdayMidnight.getTime() && t < todayMidnight.getTime()
+      return t < todayMidnight.getTime()
     })
-    if (!snaps.length) return null
-    const open = snaps[0].total_value
-    const close = snaps[snaps.length - 1].total_value
-    const pnl = close - open
-    const pct = open > 0 ? (pnl / open) * 100 : 0
+    if (!priorSnaps.length) return null
+    const prevClose = priorSnaps[priorSnaps.length - 1].total_value
+    const pnl = latest.total_value - prevClose
+    const pct = prevClose > 0 ? (pnl / prevClose) * 100 : 0
     return { pnl, pct }
   })()
 
@@ -130,11 +131,11 @@ export default function Overview({ agentStatus, livePortfolio, liveTrade, onOpen
           neutral
         />
         <StatCard
-          label="Yesterday" icon={yesterday ? (yesterday.pnl >= 0 ? TrendingUp : TrendingDown) : Activity}
-          value={yesterday ? `${yesterday.pnl >= 0 ? '+' : ''}$${yesterday.pnl.toFixed(2)}` : '—'}
-          sub={yesterday ? `${yesterday.pct >= 0 ? '+' : ''}${yesterday.pct.toFixed(2)}%` : 'no data'}
-          positive={yesterday ? yesterday.pnl >= 0 : undefined}
-          neutral={!yesterday}
+          label="vs Yesterday" icon={dayChange ? (dayChange.pnl >= 0 ? TrendingUp : TrendingDown) : Activity}
+          value={dayChange ? `${dayChange.pnl >= 0 ? '+' : ''}$${dayChange.pnl.toFixed(2)}` : '—'}
+          sub={dayChange ? `${dayChange.pct >= 0 ? '+' : ''}${dayChange.pct.toFixed(2)}%` : 'no data'}
+          positive={dayChange ? dayChange.pnl >= 0 : undefined}
+          neutral={!dayChange}
         />
         <StatCard
           label="Best Trade" icon={Activity}
